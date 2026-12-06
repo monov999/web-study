@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import PostForm from '../components/PostForm.vue';
 import PostItem from '../components/PostItem.vue';
 import { DEMO_USER_ID, usePosts } from '../composables/usePosts.js';
@@ -11,7 +11,14 @@ const authorId = ref('');
 const page = ref(1);
 const notice = ref('');
 const feedHeading = ref(null);
+const draftTitle = ref('');
+const draftBody = ref('');
+const publishing = ref(false);
+const publishError = ref('');
+const deletingKeys = reactive(new Set());
+const deleteErrors = reactive(new Map());
 
+const canPublish = computed(() => !loading.value && !error.value);
 const usersById = computed(() => new Map(users.value.map(user => [user.id, user.name])));
 const filteredPosts = computed(() => {
   const query = search.value.trim().toLowerCase();
@@ -35,17 +42,46 @@ function resetFilters() {
   page.value = 1;
 }
 
-async function publish(title, body) {
+async function publish() {
+  if (publishing.value || !canPublish.value) return;
+  const title = draftTitle.value.trim();
+  const body = draftBody.value.trim();
+  if (!title || !body) {
+    publishError.value = 'Заполните заголовок и текст поста.';
+    return;
+  }
+
   notice.value = '';
-  await createPost(title, body);
-  resetFilters();
-  notice.value = 'Пост добавлен.';
+  publishError.value = '';
+  publishing.value = true;
+  try {
+    await createPost(title, body);
+    draftTitle.value = '';
+    draftBody.value = '';
+    resetFilters();
+    notice.value = 'Пост добавлен.';
+  } catch (cause) {
+    publishError.value = cause.message;
+  } finally {
+    publishing.value = false;
+  }
 }
 
 async function deletePost(post) {
+  const { key } = post;
+  if (deletingKeys.has(key)) return;
+
   notice.value = '';
-  await removePost(post);
-  notice.value = 'Пост удалён.';
+  deleteErrors.delete(key);
+  deletingKeys.add(key);
+  try {
+    await removePost(post);
+    notice.value = 'Пост удалён.';
+  } catch (cause) {
+    deleteErrors.set(key, cause.message);
+  } finally {
+    deletingKeys.delete(key);
+  }
 }
 
 function changePage(nextPage) {
@@ -66,7 +102,8 @@ function changePage(nextPage) {
   <main class="layout">
     <h1>Лента постов</h1>
     <div class="columns">
-      <PostForm :create-post="publish" :disabled="loading || Boolean(error)" :author="usersById.get(DEMO_USER_ID)" />
+      <PostForm v-model:title="draftTitle" v-model:body="draftBody" :disabled="!canPublish"
+        :author="usersById.get(DEMO_USER_ID)" :pending="publishing" :error="publishError" @publish="publish" />
 
       <section class="feed" aria-labelledby="feed-heading">
         <h2 id="feed-heading" ref="feedHeading" tabindex="-1">Все посты</h2>
@@ -106,7 +143,7 @@ function changePage(nextPage) {
           <ul class="post-list">
             <li v-for="post in visiblePosts" :key="post.key">
               <PostItem :post="post" :author="usersById.get(post.userId) || `Пользователь ${post.userId}`"
-                :remove-post="deletePost" />
+                :pending="deletingKeys.has(post.key)" :error="deleteErrors.get(post.key)" @remove="deletePost" />
             </li>
           </ul>
           <nav v-if="pageCount > 1" class="pagination" aria-label="Страницы постов">
