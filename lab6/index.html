@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#214039" />
+    <link rel="icon" href="data:," />
+    <title>Микрофронтенды — лабораторная №6</title>
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-header-inner">
+        <a class="shell-brand" href="/" data-route>Микрофронтенды</a>
+        <nav id="app-menu" class="shell-nav" aria-label="Приложения" hidden>
+          <a href="/react" data-route>React</a>
+          <a href="/vue" data-route>Vue</a>
+        </nav>
+        <div id="shell-profile" class="shell-profile" hidden>
+          <span id="profile-name"></span>
+          <form action="/auth/logout" method="post">
+            <button type="submit">Выйти</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main id="sign-in" class="shell-panel sign-in-panel" aria-labelledby="sign-in-title">
+      <h1 id="sign-in-title">Вход в приложение</h1>
+      <p class="shell-description">Один вход через Google открывает обе версии ленты.</p>
+      <form action="/auth/google" method="post">
+        <input id="return-to" type="hidden" name="returnTo" value="/" />
+        <button id="sign-in-submit" class="shell-action" type="submit" disabled>Войти через Google</button>
+      </form>
+      <p id="sign-in-status" class="sign-in-status" role="status">Проверяем сессию…</p>
+      <button id="session-retry" class="shell-action" type="button" hidden>Повторить проверку</button>
+    </main>
+
+    <main id="home" class="shell-panel" aria-labelledby="home-title" hidden>
+      <p class="shell-label">Лабораторная работа №6</p>
+      <h1 id="home-title">Две версии ленты постов</h1>
+      <p class="shell-description">Выберите приложение.</p>
+      <div class="home-apps">
+        <a class="home-app" href="/react" data-route>
+          <span class="home-app-name">React</span>
+          <span class="home-app-detail">Лабораторная №3 · /react</span>
+        </a>
+        <a class="home-app" href="/vue" data-route>
+          <span class="home-app-name">Vue</span>
+          <span class="home-app-detail">Лабораторная №4 · /vue</span>
+        </a>
+      </div>
+    </main>
+
+    <main id="route-panel" class="shell-panel" aria-labelledby="route-heading" hidden>
+      <h1 id="route-heading"></h1>
+      <p id="route-description" class="shell-description" role="status"></p>
+      <a id="route-home" href="/" data-route hidden>На главную</a>
+      <button id="route-retry" type="button" hidden>Попробовать снова</button>
+    </main>
+
+    <div id="react-app" class="mfe-react" hidden></div>
+    <div id="vue-app" class="mfe-vue" hidden></div>
+
+    <script type="module" src="/src/orchestrator/main.js"></script>
+  </body>
+</html>

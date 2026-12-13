@@ -1,0 +1,34 @@
+{
+  "name": "lab6",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "build": "vite build",
+    "preview": "node server/index.js --built"
+  },
+  "dependencies": {
+    "axios": "^1.21.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "openid-client": "^6.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "single-spa": "^6.0.3",
+    "single-spa-react": "^6.0.2",
+    "single-spa-vue": "^3.0.1",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "postcss-prefix-selector": "^2.1.1",
+    "vite": "^8.3.5"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
